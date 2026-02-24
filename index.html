@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jake's DW Boomer Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Keyframes for Loading Animations */
+        @keyframes fillBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-fill {
+            animation: fillBar 1.5s ease-in-out forwards;
+        }
+        
+        /* Remove arrows from number input */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Hide scrollbar for clean app look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  
+            scrollbar-width: none;  
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4 sm:p-6 text-slate-200 font-sans selection:bg-blue-500 selection:text-white overflow-hidden">
+
+    <!-- Main Application Container -->
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.9)] overflow-hidden relative min-h-[650px] max-h-[90vh] flex flex-col">
+        
+        <!-- Top Neon Accent Bar -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-blue-700 via-cyan-400 to-blue-700 shadow-[0_0_10px_rgba(34,211,238,0.5)] z-20"></div>
+
+        <!-- ================= PAGE 1: INPUT VIEW ================= -->
+        <div id="view-input" class="flex-1 flex flex-col p-6 sm:p-8 transition-all duration-500 opacity-100 relative z-10 overflow-y-auto no-scrollbar">
+            <h1 class="text-2xl sm:text-3xl font-black text-center mb-2 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-200 drop-shadow-[0_2px_10px_rgba(56,189,248,0.3)]">
+                Jake's Dark War
+            </h1>
+            <h2 class="text-sm font-bold text-slate-400 text-center uppercase tracking-[0.2em] mb-8">Boomer Calculator</h2>
+
+            <div class="mx-auto w-[200px] h-[120px] bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col items-center justify-center shadow-[inset_0_4px_20px_rgba(0,0,0,0.5)] mb-10 relative group overflow-hidden">
+    <div class="absolute inset-0 bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+    
+    <img src="https://i.ibb.co/DDMwf4H1/energy-pack.png" alt="pack" class="w-20 h-20 object-contain mb-1 relative z-10 group-hover:scale-110 transition-transform duration-500">
+    </span>
+</div>
+
+            <!-- Input Field -->
+            <div class="mb-10 relative">
+                <label for="energy-input" class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-3 text-center">1) find your packs like above
+                </label>
+                <label for="energy-input" class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-3 text-center">2) put the amount below
+                </label>
+                <label for="energy-input" class="block text-xs font-bold text-cyan-500 uppercase tracking-widest mb-3 text-center">3) press enter/calculate
+                </label>
+                <input type="number" id="energy-input" class="w-full bg-slate-950 border-2 border-slate-700 rounded-xl py-4 px-4 text-3xl font-black text-center text-white focus:outline-none focus:border-cyan-500 focus:shadow-[0_0_20px_rgba(34,211,238,0.2)] transition-all placeholder-slate-800" placeholder="Packs here!" min="1" max="9999" oninput="if(this.value > 9999) this.value = 9999; if(this.value < 1) this.value = 1;">
+                <p id="error-msg" class="text-red-400 text-xs text-center mt-2 absolute w-full opacity-0 transition-opacity">Please enter a valid amount.</p>
+            </div>
+
+            <div class="mt-auto">
+                <button id="btn-calculate" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-black text-lg py-4 rounded-xl shadow-[0_0_20px_rgba(8,145,178,0.4)] hover:shadow-[0_0_30px_rgba(8,145,178,0.6)] transition-all active:scale-[0.98] uppercase tracking-widest">
+                    Calculate
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 2: LOADING OVERLAY ================= -->
+        <div id="view-loading" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md z-30 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+            <!-- Gear Icon -->
+            <svg class="animate-spin w-16 h-16 text-cyan-500 mb-6 drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm126.31-31.54-20.78-7.79a94.13,94.13,0,0,0-5.71-13.78l10.22-19.78a8,8,0,0,0-2.43-9.59l-19.53-19.53a8,8,0,0,0-9.59-2.43L186.7,57.77a94.13,94.13,0,0,0-13.78-5.71L165.13,31.28A8,8,0,0,0,157.34,24H98.66a8,8,0,0,0-7.79,6.22l-7.79,20.78a94.13,94.13,0,0,0-13.78,5.71L49.52,46.49a8,8,0,0,0-9.59,2.43L20.4,68.45a8,8,0,0,0-2.43,9.59L28.19,97.82a94.13,94.13,0,0,0-5.71,13.78L1.7,119.39A8,8,0,0,0-4.52,127.18v29.64a8,8,0,0,0,6.22,7.79l20.78,7.79a94.13,94.13,0,0,0,5.71,13.78l-10.22,19.78a8,8,0,0,0,2.43,9.59l19.53,19.53a8,8,0,0,0,9.59,2.43l19.78-10.22a94.13,94.13,0,0,0,13.78,5.71l7.79,20.78A8,8,0,0,0,98.66,232h58.68a8,8,0,0,0,7.79-6.22l7.79-20.78a94.13,94.13,0,0,0,13.78-5.71l19.78,10.22a8,8,0,0,0,9.59-2.43l19.53-19.53a8,8,0,0,0,2.43-9.59l-10.22-19.78a94.13,94.13,0,0,0,5.71-13.78l20.78-7.79A8,8,0,0,0,260.52,156.82V127.18A8,8,0,0,0,254.31,120.46ZM238.52,143l-24.64,9.24a8,8,0,0,0-4.55,4.55,78,78,0,0,1-10.36,19.3,8,8,0,0,0-1,8L209.61,207l-10.51,10.51-22.9-11.64a8,8,0,0,0-8,1,78,78,0,0,1-19.3,10.36,8,8,0,0,0-4.55,4.55L135,246.52h-14.8l-9.24-24.64a8,8,0,0,0-4.55-4.55,78,78,0,0,1-19.3-10.36,8,8,0,0,0-8-1L56.19,217.5l-10.51-10.51,11.64-22.9a8,8,0,0,0-1-8,78,78,0,0,1-10.36-19.3,8,8,0,0,0-4.55-4.55L16.82,143V128.2l24.64-9.24a8,8,0,0,0,4.55-4.55,78,78,0,0,1,10.36-19.3,8,8,0,0,0,1-8L45.74,64.21,56.25,53.7l22.9,11.64a8,8,0,0,0,8-1,78,78,0,0,1,19.3-10.36,8,8,0,0,0,4.55-4.55L120.24,24.82h14.8l9.24,24.64a8,8,0,0,0,4.55,4.55,78,78,0,0,1,19.3,10.36,8,8,0,0,0,8,1l22.9-11.64,10.51,10.51-11.64,22.9a8,8,0,0,0,1,8,78,78,0,0,1,10.36,19.3,8,8,0,0,0,4.55,4.55l24.64,9.24Z"></path>
+            </svg>
+            <div class="text-lg font-black tracking-[0.3em] text-cyan-400 animate-pulse uppercase">Calculating</div>
+            
+            <!-- Progress Bar -->
+            <div class="w-56 h-1.5 bg-slate-800 rounded-full mt-6 overflow-hidden">
+                <div id="loading-bar" class="h-full bg-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"></div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 3: DASHBOARD VIEW ================= -->
+        <div id="view-dashboard" class="flex-1 flex flex-col p-4 sm:p-6 hidden opacity-0 transition-opacity duration-500 absolute inset-0 bg-slate-900 z-20 overflow-y-auto no-scrollbar">
+            
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-800">
+                <button id="btn-back" class="text-slate-500 hover:text-cyan-400 transition-colors p-2 -ml-2 rounded-xl hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500/50">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 256 256">
+                        <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"></path>
+                    </svg>
+                </button>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-500 uppercase font-black tracking-widest">Total Energy</div>
+                    <div id="display-total-energy" class="text-2xl font-black text-cyan-400 drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]">0</div>
+                </div>
+            </div>
+
+            <!-- Section A: Strategy Toggle (Victor) -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 mb-3 border border-slate-700/50 flex items-center justify-between shadow-sm">
+                <div>
+                    <div class="font-bold text-slate-200">Using Victor?</div>
+                    <div class="text-[11px] font-medium text-slate-400 mt-0.5" id="cost-hint">Rally Cost: 20 Energy</div>
+                </div>
+                <!-- Toggle Switch -->
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-victor" class="sr-only peer">
+                    <div class="w-12 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500 shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] peer-checked:shadow-[0_0_10px_rgba(34,211,238,0.5)]"></div>
+                </label>
+            </div>
+
+            <!-- Section B: Rally Selection -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 mb-3 border border-slate-700/50 shadow-sm relative">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Rally Target</label>
+                <select class="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-xl p-3 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 appearance-none font-semibold text-sm">
+                    <option value="70_brute">Level 70 Brute</option>
+                    <option value="69_brute">this will</option>
+                    <option value="68_brute">be other</option>
+                    <option value="67_brute">levels when</option>
+                    <option value="66_brute">i can</option>
+                    <option value="65_brute">be bothered</option>
+                </select>
+                <!-- Custom Arrow for Select -->
+                <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center pt-5">
+                    <svg class="w-4 h-4 text-slate-400" fill="currentColor" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
+                </div>
+            </div>
+
+            <!-- Section C: Results Highlight (Total Rallies) -->
+            <div class="bg-slate-950 rounded-2xl p-5 mb-3 border border-blue-900/50 shadow-[inset_0_0_30px_rgba(0,0,0,0.6)] relative overflow">
+                <!-- Decorative Glow Background -->
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-blue-600/20 rounded-full blur-[40px] pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-cyan-600/10 rounded-full blur-[40px] pointer-events-none"></div>
+
+                <div class="text-center relative z-1 py-2">
+                    <div class="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-1">Total Rallies Possible</div>
+                    <div id="display-total-rallies" class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 drop-shadow-[0_2px_5px_rgba(0,0,0,1)]">0</div>
+                </div>
+            </div>
+
+            <!-- Section D: Speedups -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 border border-slate-700/50 shadow-sm mb-3">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="font-bold text-sm text-slate-200">Speedups</div>
+                    <!-- Segment Control -->
+                    <div class="flex bg-slate-900 rounded-lg p-1 border border-slate-700 shadow-inner">
+                        <button class="speedup-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-cyan-600 text-white shadow transition-colors" data-format="mins">Mins</button>
+                        <button class="speedup-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md text-slate-500 hover:text-slate-200 transition-colors" data-format="hm">H&M</button>
+                        <button class="speedup-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md text-slate-500 hover:text-slate-200 transition-colors" data-format="dhm">D,H,M</button>
+                    </div>
+                </div>
+                
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-800/60">
+                        <div class="text-xs font-bold text-slate-400 flex items-center gap-2 uppercase tracking-wide">
+                            <div class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.8)]"></div> Healing
+                        </div>
+                        <div id="reward-healing" class="font-black font-mono text-slate-200 text-sm">0m</div>
+                    </div>
+                    <div class="flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-800/60">
+                        <div class="text-xs font-bold text-slate-400 flex items-center gap-2 uppercase tracking-wide">
+                            <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_5px_rgba(59,130,246,0.8)]"></div> Training
+                        </div>
+                        <div id="reward-training" class="font-black font-mono text-slate-200 text-sm">0m</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section E: Rewards -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 border border-slate-700/50 shadow-sm mt-auto mb-2 relative">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="font-bold text-sm text-slate-200">Rewards</div>
+                    <!-- Segment Control -->
+                    <div class="flex bg-slate-900 rounded-lg p-1 border border-slate-700 shadow-inner">
+                        <button class="reward-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-cyan-600 text-white shadow transition-colors" data-format="auto">Auto</button>
+                        <button class="reward-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md text-slate-500 hover:text-slate-200 transition-colors" data-format="k">K</button>
+                        <button class="reward-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md text-slate-500 hover:text-slate-200 transition-colors" data-format="m">M</button>
+                        <button class="reward-toggle px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md text-slate-500 hover:text-slate-200 transition-colors" data-format="g">G</button>
+                    </div>
+                </div>
+                
+                <!-- Rewards Grid -->
+                <div class="grid grid-cols-2 gap-2 sm:gap-3">
+                    <!-- RSS -->
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center">
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">RSS</div>
+                        <div id="reward-rss" class="font-black text-lg text-emerald-400">0</div>
+                    </div>
+                    <!-- Gold -->
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center">
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Gold</div>
+                        <div id="reward-gold" class="font-black text-lg text-amber-400">0</div>
+                    </div>
+                    <!-- Food -->
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center">
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Food</div>
+                        <div id="reward-food" class="font-black text-lg text-orange-400">0</div>
+                    </div>
+                    <!-- Gears -->
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center">
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Gears</div>
+                        <div id="reward-gears" class="font-black text-lg text-slate-200">0</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Use native Intl.NumberFormat for K, M, B/G (Compact Notation)
+        const numberFormatter = new Intl.NumberFormat('en-US', {
+            notation: 'compact',
+            compactDisplay: 'short',
+            maximumFractionDigits: 2
+        });
+
+        // Application State
+        const state = {
+            energyPacks: 0,
+            usingVictor: false,
+            timeFormat: 'mins', // 'mins', 'hm', 'dhm'
+            rewardFormat: 'auto', // 'auto', 'k', 'm', 'g'
+            rallyCostBase: 20,
+            rallyCostVictor: 15,
+            rewards: {
+                gears: 215,
+                healing: 55, // mins (11 x 5m)
+                training: 40, // mins (8 x 5m)
+                rss: 720000,
+                gold: 620000,
+                food: 780000
+            }
+        };
+
+        // DOM Elements
+        const viewInput = document.getElementById('view-input');
+        const viewLoading = document.getElementById('view-loading');
+        const viewDashboard = document.getElementById('view-dashboard');
+        const inputEnergy = document.getElementById('energy-input');
+        const errorMsg = document.getElementById('error-msg');
+        const loadingBar = document.getElementById('loading-bar');
+
+        // View Transition Logic
+        function switchView(targetViewId) {
+            // Hide all views first
+            [viewInput, viewLoading, viewDashboard].forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0');
+            });
+
+            // Show target view
+            const target = document.getElementById(targetViewId);
+            target.classList.remove('hidden');
+            
+            // Force reflow to enable transition
+            void target.offsetWidth; 
+            
+            target.classList.remove('opacity-0');
+            target.classList.add('opacity-100');
+        }
+
+        // Time Formatting Logic
+        function formatTime(totalMins, formatType) {
+            if (totalMins === 0) return '0m';
+            
+            const m = totalMins % 60;
+            const totalHours = Math.floor(totalMins / 60);
+            const h = totalHours % 24;
+            const d = Math.floor(totalMins / 1440);
+
+            switch (formatType) {
+                case 'dhm':
+                    if (d > 0) return `${d}d ${h}h ${m}m`;
+                    if (totalHours > 0) return `${h}h ${m}m`;
+                    return `${m}m`;
+                case 'hm':
+                    if (totalHours > 0) return `${totalHours}h ${m}m`;
+                    return `${m}m`;
+                case 'mins':
+                default:
+                    return Math.floor(totalMins).toLocaleString('en-US') + 'm';
+            }
+        }
+
+        // Resource Formatting Logic
+        function formatReward(value, formatType) {
+            if (value === 0) return '0';
+            
+            if (formatType === 'k') return (value / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K';
+            if (formatType === 'm') return (value / 1000000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'M';
+            if (formatType === 'g') return (value / 1000000000).toLocaleString('en-US', { maximumFractionDigits: 3 }) + 'G';
+
+            if (formatType === 'auto') {
+                if (value >= 1000000000) {
+                    return (value / 1000000000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'G';
+        } else if (value >= 1000000) {
+            return (value / 1000000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'M';
+        } else if (value >= 1000) {
+            return (value / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K';
+        }
+    }
+    return value.toLocaleString('en-US');
+        }
+
+        // Core Calculation Engine
+        function updateDashboard() {
+            // Basic Calculations
+            const totalEnergy = state.energyPacks * 20;
+            const currentCost = state.usingVictor ? state.rallyCostVictor : state.rallyCostBase;
+            const totalRallies = Math.floor(totalEnergy / currentCost);
+
+            // Update Header & Toggles
+            document.getElementById('display-total-energy').textContent = totalEnergy.toLocaleString();
+            document.getElementById('cost-hint').textContent = `Rally Cost: ${currentCost} Energy`;
+            document.getElementById('display-total-rallies').textContent = totalRallies.toLocaleString();
+
+            // Update Rewards Table
+            const r = state.rewards;
+            document.getElementById('reward-rss').textContent = formatReward(totalRallies * r.rss, state.rewardFormat);
+            document.getElementById('reward-gold').textContent = formatReward(totalRallies * r.gold, state.rewardFormat);
+            document.getElementById('reward-food').textContent = formatReward(totalRallies * r.food, state.rewardFormat);
+            document.getElementById('reward-gears').textContent = formatReward(totalRallies * r.gears, state.rewardFormat);
+
+            // Update Speedups
+            document.getElementById('reward-healing').textContent = formatTime(totalRallies * r.healing, state.timeFormat);
+            document.getElementById('reward-training').textContent = formatTime(totalRallies * r.training, state.timeFormat);
+        }
+
+        // Event Listeners
+        document.getElementById('btn-calculate').addEventListener('click', () => {
+            const rawVal = inputEnergy.value;
+            const packCount = parseInt(rawVal, 10);
+
+            // Input Validation
+            if (!rawVal || isNaN(packCount) || packCount < 0) {
+                inputEnergy.classList.add('border-red-500');
+                errorMsg.classList.remove('opacity-0');
+                
+                setTimeout(() => {
+                    inputEnergy.classList.remove('border-red-500');
+                    errorMsg.classList.add('opacity-0');
+                }, 2000);
+                return;
+            }
+
+            // Save state and start sequence
+            state.energyPacks = packCount;
+            switchView('view-loading');
+            
+            // Trigger animation class
+            loadingBar.classList.remove('animate-fill');
+            void loadingBar.offsetWidth; // reflow
+            loadingBar.classList.add('animate-fill');
+
+            // Wait 1.5s for "Calculation"
+            setTimeout(() => {
+                updateDashboard();
+                switchView('view-dashboard');
+            }, 1500);
+        });
+
+        document.getElementById('btn-back').addEventListener('click', () => {
+            switchView('view-input');
+        });
+
+        document.getElementById('toggle-victor').addEventListener('change', (e) => {
+            state.usingVictor = e.target.checked;
+            updateDashboard();
+        });
+
+        // Speedup Toggles
+        document.querySelectorAll('.speedup-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.speedup-toggle').forEach(b => {
+                    b.classList.remove('bg-cyan-600', 'text-white', 'shadow');
+                    b.classList.add('text-slate-500');
+                });
+                
+                e.target.classList.remove('text-slate-500');
+                e.target.classList.add('bg-cyan-600', 'text-white', 'shadow');
+                
+                state.timeFormat = e.target.dataset.format;
+                updateDashboard();
+            });
+        });
+
+        // Reward Toggles
+        document.querySelectorAll('.reward-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.reward-toggle').forEach(b => {
+                    b.classList.remove('bg-cyan-600', 'text-white', 'shadow');
+                    b.classList.add('text-slate-500');
+                });
+                
+                e.target.classList.remove('text-slate-500');
+                e.target.classList.add('bg-cyan-600', 'text-white', 'shadow');
+                
+                state.rewardFormat = e.target.dataset.format;
+                updateDashboard();
+            });
+        });
+        
+        // Handle "Enter" key on input
+        inputEnergy.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('btn-calculate').click();
+            }
+        });
+    </script>
+</body>
+</html>
